@@ -1,0 +1,16 @@
+{
+  "name": "notes-api",
+  "version": "1.2.0",
+  "description": "A tiny HTTP API for notes, with no dependencies",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "lint": "node --check server.js && node --check lib/notes.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
