@@ -45,8 +45,8 @@ def test_clean_harness_passes(proj):
     assert r.returncode == 0 and b"PASS: 0 error(s), 0 warning(s)" in r.stdout
 
 
-def test_there_are_twelve_problem_checks():
-    assert len(PROBLEM_CHECKS) == len(set(PROBLEM_CHECKS)) == 12
+def test_there_are_thirteen_problem_checks():
+    assert len(PROBLEM_CHECKS) == len(set(PROBLEM_CHECKS)) == 13
 
 
 def add(proj, text, name="AGENTS.md"):
@@ -96,8 +96,26 @@ def test_import_depth(proj):
     assert "import-depth" in codes(proj, "W")
 
 
+def set_remote(proj, url):
+    (proj / ".git").mkdir()
+    (proj / ".git" / "config").write_text(f'[remote "origin"]\n\turl = {url}\n', encoding="utf-8")
+
+
+def test_stale_remote_after_an_org_rename(proj):
+    set_remote(proj, "git@github.com:new-org/notes-api.git")
+    add(proj, "\nUpstream: https://github.com/old-org/notes-api/blob/main/README.md\n"
+              "Also see https://github.com/new-org/notes-api/issues and https://github.com/other/notes-api-client\n")
+    hits = [f for f in check(proj) if f[1] == "stale-remote"]
+    assert len(hits) == 1 and "github.com/old-org/notes-api" in hits[0][4] and "github.com/new-org/notes-api" in hits[0][4]
+
+
+def test_no_stale_remote_without_a_checkout(proj):
+    add(proj, "\nSee https://github.com/someone/notes-api\n")
+    assert "stale-remote" not in codes(proj)
+
+
 def test_every_advertised_check_has_a_test():
-    covered = set(CASES) | {"no-instructions", "no-test-command", "claude-misses-agents", "import-depth"}
+    covered = set(CASES) | {"no-instructions", "no-test-command", "claude-misses-agents", "import-depth", "stale-remote"}
     assert covered == set(PROBLEM_CHECKS)
 
 

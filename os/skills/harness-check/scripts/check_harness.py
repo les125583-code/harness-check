@@ -2,8 +2,9 @@
 
     python check_harness.py [PROJECT_DIR] [--json]
 
-Standard library only (Python 3.8+). Static checks only: it never runs project commands and never
-prints a secret (matches are masked). Exit code 1 when any error is found, 0 otherwise.
+Standard library only (Python 3.8+). Static checks only: it never runs project commands (not even git;
+.git/config is read as a file) and never prints a secret (matches are masked). Exit code 1 when any
+error is found, 0 otherwise.
 
 Checks
   E no-instructions    no CLAUDE.md or AGENTS.md at the project root
@@ -19,7 +20,9 @@ Checks
   W machine-path       an absolute path tied to one machine (C:\\Users\\…, /Users/…, /home/…)
   W oversized          always-loaded instructions above ~300 lines or ~5,000 tokens (heuristic)
   W import-depth       @imports nested deeper than Claude Code loads (5 levels)
-  I size               lines and approximate tokens per file
+  W stale-remote       a github.com / gitlab.com / bitbucket.org link to this same repository under another
+                       owner than the checkout's git remotes (an organisation or user that was renamed)
+  I size              lines and approximate tokens per file
   I duplicate          the same long line in two instruction files
 """
 import fnmatch
@@ -30,7 +33,7 @@ from pathlib import Path
 
 PROBLEM_CHECKS = ("no-instructions", "no-test-command", "stale-script", "stale-target", "missing-file",
                   "broken-import", "secret-like", "claude-misses-agents", "stale-path", "machine-path",
-                  "oversized", "import-depth")
+                  "oversized", "import-depth", "stale-remote")
 OVERSIZED_LINES, OVERSIZED_TOKENS = 300, 5000     # heuristic for always-loaded instructions
 MAX_IMPORT_DEPTH = 5                            # Claude Code stops following @imports here
 SKIP = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".next", "target", "vendor"}
@@ -44,6 +47,7 @@ FILE_CMD = re.compile(r"(?:\b(?:python3?|py|node|bash|sh|pwsh|powershell(?:\.exe
 TEST_WORDS = re.compile(r"\b(pytest|unittest|npm test|pnpm test|yarn test|bun test|node --test|jest|vitest|mocha|"
                         r"go test|cargo test|mvn test|gradlew? test|dotnet test|rspec|rake test|phpunit|tox|nox|"
                         r"deno test|make test|just test|(?:npm|pnpm|yarn|bun) run test[\w:-]*)\b", re.I)
+REPO_REF = re.compile(r"(?<![\w-])(github\.com|gitlab\.com|bitbucket\.org)[/:]([\w.-]+)/([\w.-]+)", re.I)
 NPM_BUILTINS = {"install", "i", "ci", "test", "start", "init", "exec", "x", "dlx", "add", "remove", "update", "outdated",
                 "audit", "publish", "pack", "link", "version", "view", "info", "create", "list", "ls", "why", "-v"}
 
@@ -164,6 +168,46 @@ def has_tests(root, scripts):
     return any(root.glob("test_*.py")) or any(root.glob("*_test.go"))
 
 
+def repo_ref(host, owner, repo):
+    """Display form host/owner/repo of a repository link, without a trailing '.git' or full stop."""
+    repo = repo.rstrip(".")
+    if repo.lower().endswith(".git"):
+        repo = repo[:-4]
+    return f"{host.lower()}/{owner}/{repo}"
+
+
+def git_remotes(root):
+    """{lower-case host/owner/repo: display form} for every remote in the checkout's .git/config.
+    The config is read as a file; git is never run."""
+    git = root / ".git"
+    if git.is_file():                                   # worktree or submodule: "gitdir: <path>"
+        m = re.match(r"gitdir:\s*(.+)", read(git).strip())
+        if not m:
+            return {}
+        git = Path(m.group(1).strip())
+        git = git if git.is_absolute() else root / git
+        common = git / "commondir"                     # worktrees keep the config in the main .git folder
+        if common.exists():
+            c = Path(read(common).strip())
+            git = c if c.is_absolute() else git / c
+    out = {}
+    for url in re.findall(r"^\s*url\s*=\s*(\S+)", read(git / "config"), re.M):
+        m = REPO_REF.search(url)
+        if m:
+            ref = repo_ref(*m.groups())
+            out[ref.lower()] = ref
+    return out
+
+
+def stale_remote(ref, remotes):
+    """The remote this link should point at, when the link names this repository under another owner."""
+    host, owner, repo = ref.lower().split("/")
+    same_repo = [k for k in remotes if k.split("/")[0] == host and k.split("/")[2] == repo]
+    if same_repo and all(k.split("/")[1] != owner for k in same_repo):
+        return remotes[same_repo[0]]
+    return None
+
+
 def code_spans(text):
     spans = re.findall(r"`([^`\n]+)`", text)
     spans += re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
@@ -191,6 +235,7 @@ def check(root):
     scripts = project_scripts(root)
     targets = make_targets(root)
     ignored = ignored_names(root)
+    remotes = git_remotes(root)
     mentions_test = False
     line_owner = {}
     for path in all_files:
@@ -207,6 +252,11 @@ def check(root):
             m = MACHINE.search(line)
             if m:
                 findings.append(("W", "machine-path", name, n, f"machine-specific path {m.group(0)[:60]}"))
+            for m in REPO_REF.finditer(line):
+                want = stale_remote(repo_ref(*m.groups()), remotes)
+                if want:
+                    findings.append(("W", "stale-remote", name, n,
+                                     f"{repo_ref(*m.groups())} names this repository under another owner; the git remote is {want}"))
             key = line.strip()
             if len(key) > 40 and not key.startswith(("|", "#", "```", "<!--")):
                 if key in line_owner and line_owner[key][0] != name:

@@ -12,7 +12,7 @@ its file. The agent doesn't complain. It guesses.
 
 All checks are static. It reads files and never runs your project's commands. Standard library only, Python 3.8+.
 
-## What it checks: 12 problems
+## What it checks: 13 problems
 
 | Level | Check | What it means |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ All checks are static. It reads files and never runs your project's commands. St
 | warning | `machine-path` | an absolute path that only exists on one machine |
 | warning | `oversized` | always-loaded instructions above about 300 lines or 5,000 tokens |
 | warning | `import-depth` | imports nested deeper than Claude Code loads |
+| warning | `stale-remote` | a GitHub, GitLab or Bitbucket link to this repository under an owner the git remotes don't have (the organisation or user was renamed) |
 
 This is real output on a small demo project whose `AGENTS.md` had gone stale:
 
