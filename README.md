@@ -47,7 +47,7 @@ FAIL: 3 error(s), 2 warning(s)
 ## Run it without installing
 
 ```
-git clone https://github.com/formulachecked/harness-check
+git clone https://github.com/les125583-code/harness-check
 python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/your/repo
 python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/your/repo --json
 ```
@@ -76,7 +76,7 @@ test command, and proposes fixes. It changes files only when you ask.
 
 ```yaml
 - uses: actions/checkout@v4
-- run: git clone --depth 1 https://github.com/formulachecked/harness-check /tmp/harness-check
+- run: git clone --depth 1 https://github.com/les125583-code/harness-check /tmp/harness-check
 - run: python /tmp/harness-check/os/skills/harness-check/scripts/check_harness.py .
 ```
 
