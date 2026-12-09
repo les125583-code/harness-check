@@ -7,6 +7,8 @@ compatibility: Designed for Claude Code. The audit script needs Python 3.8+ (sta
 
 # Harness check
 
+Reply in the language the user writes in. Keep commands, paths, skill names and check names unchanged.
+
 ## 1. Run the audit
 
 From the project root:

@@ -1,5 +1,7 @@
 # Harness Check
 
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
+
 A free Claude Code skill that audits your project's agent instructions:
 
 - `CLAUDE.md`, `AGENTS.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md` and `docs/agent/`
