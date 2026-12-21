@@ -74,6 +74,12 @@ claude plugin install harness-check@formula-checked
 
 然后在你的仓库里说“**检查我的智能体 harness**”。新版本用 `claude plugin update harness-check@formula-checked` 获取。
 
+Cursor、Codex 等其他编程智能体，可以用 `skills` 命令安装同一个技能：
+
+```
+npx skills add les125583-code/harness-check
+```
+
 ## 安装成 Claude Code 技能
 
 | | |

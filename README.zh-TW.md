@@ -74,6 +74,12 @@ claude plugin install harness-check@formula-checked
 
 接著在你的儲存庫中說「**檢查我的 AI 代理 harness**」。新版本用 `claude plugin update harness-check@formula-checked` 取得。
 
+Cursor、Codex 等其他程式設計代理，可以用 `skills` 指令安裝同一個技能：
+
+```
+npx skills add les125583-code/harness-check
+```
+
 ## 安裝為 Claude Code 技能
 
 | | |

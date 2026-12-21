@@ -74,6 +74,12 @@ claude plugin install harness-check@formula-checked
 
 Then say **"Check my agent harness"** in your repository. To get a new version, run `claude plugin update harness-check@formula-checked`.
 
+For Cursor, Codex and other coding agents, the `skills` CLI installs the same skill:
+
+```
+npx skills add les125583-code/harness-check
+```
+
 ## Install as a Claude Code skill
 
 | | |

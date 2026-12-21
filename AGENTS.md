@@ -18,6 +18,7 @@ A Claude Code skill and a standard-library Python script that audit agent instru
 - `install.sh`, `install.ps1` - installers
 - `.claude-plugin/marketplace.json` - this repository as a plugin marketplace with one plugin, `os/`
 - `os/.claude-plugin/plugin.json`, `os/README.md`, `os/LICENSE` - the plugin; `PRIVACY.md` is its privacy policy
+- `skills.sh.json` - tells the `skills` CLI (skills.sh) to look in `os/skills`
 
 ## Rules
 

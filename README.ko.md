@@ -75,6 +75,12 @@ claude plugin install harness-check@formula-checked
 
 그다음 내 저장소에서 "**내 에이전트 하네스 점검해 줘**"라고 말하세요. 새 버전은 `claude plugin update harness-check@formula-checked`로 받습니다.
 
+Cursor, Codex 같은 다른 코딩 에이전트에는 `skills` 명령으로 같은 스킬을 설치합니다.
+
+```
+npx skills add les125583-code/harness-check
+```
+
 ## Claude Code 스킬로 설치하기
 
 | | |

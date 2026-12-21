@@ -75,6 +75,12 @@ claude plugin install harness-check@formula-checked
 
 そのあと自分のリポジトリで「**エージェントハーネスを点検して**」と頼みます。新しいバージョンは `claude plugin update harness-check@formula-checked` で入手できます。
 
+Cursor や Codex など、ほかのコーディングエージェントには `skills` コマンドで同じスキルを入れられます。
+
+```
+npx skills add les125583-code/harness-check
+```
+
 ## Claude Code のスキルとしてインストールする
 
 | | |
