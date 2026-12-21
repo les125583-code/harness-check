@@ -1,0 +1,16 @@
+{
+  "name": "harness-check",
+  "displayName": "Harness Check",
+  "version": "1.2.1",
+  "description": "Audit CLAUDE.md, AGENTS.md, CLAUDE.local.md, .claude/CLAUDE.md, docs/agent and everything they import for 13 problems that make agents fail quietly: a missing test command, npm scripts, make targets and files that no longer exist, broken @imports and paths, machine-only paths, oversized always-loaded instructions and secret-shaped strings. Static checks in standard-library Python; no network.",
+  "author": {
+    "name": "Formula Checked"
+  },
+  "homepage": "https://github.com/les125583-code/harness-check",
+  "repository": "https://github.com/les125583-code/harness-check",
+  "documentationUrl": "https://github.com/les125583-code/harness-check#readme",
+  "supportUrl": "https://github.com/les125583-code/harness-check/issues",
+  "privacyPolicyUrl": "https://github.com/les125583-code/harness-check/blob/main/PRIVACY.md",
+  "license": "MIT",
+  "keywords": ["claude-md", "agents-md", "lint", "audit", "documentation", "agent-instructions"]
+}

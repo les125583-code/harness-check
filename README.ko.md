@@ -58,6 +58,23 @@ python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/y
 
 오류를 찾으면 종료 코드 1로 끝납니다.
 
+## Claude Code 플러그인으로 설치하기
+
+Claude Code 2.1.275 이상에서는 아무 세션에서나 다음을 입력합니다.
+
+```
+/plugin install harness-check --marketplace les125583-code/harness-check
+```
+
+터미널에서는 다음과 같이 설치합니다.
+
+```
+claude plugin marketplace add les125583-code/harness-check
+claude plugin install harness-check@formula-checked
+```
+
+그다음 내 저장소에서 "**내 에이전트 하네스 점검해 줘**"라고 말하세요. 새 버전은 `claude plugin update harness-check@formula-checked`로 받습니다.
+
 ## Claude Code 스킬로 설치하기
 
 | | |

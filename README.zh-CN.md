@@ -57,6 +57,23 @@ python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/y
 
 发现错误时，它会以退出码 1 结束。
 
+## 安装成 Claude Code 插件
+
+在 Claude Code 2.1.275 及以上版本中，在任意会话里输入：
+
+```
+/plugin install harness-check --marketplace les125583-code/harness-check
+```
+
+或者在终端里运行：
+
+```
+claude plugin marketplace add les125583-code/harness-check
+claude plugin install harness-check@formula-checked
+```
+
+然后在你的仓库里说“**检查我的智能体 harness**”。新版本用 `claude plugin update harness-check@formula-checked` 获取。
+
 ## 安装成 Claude Code 技能
 
 | | |

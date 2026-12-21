@@ -57,6 +57,23 @@ python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/y
 
 It exits with code 1 when it finds an error.
 
+## Install as a Claude Code plugin
+
+In Claude Code 2.1.275 or later, type this in any session:
+
+```
+/plugin install harness-check --marketplace les125583-code/harness-check
+```
+
+Or from a terminal:
+
+```
+claude plugin marketplace add les125583-code/harness-check
+claude plugin install harness-check@formula-checked
+```
+
+Then say **"Check my agent harness"** in your repository. To get a new version, run `claude plugin update harness-check@formula-checked`.
+
 ## Install as a Claude Code skill
 
 | | |

@@ -57,6 +57,23 @@ python harness-check/os/skills/harness-check/scripts/check_harness.py /path/to/y
 
 發現錯誤時，它會以結束代碼 1 結束。
 
+## 安裝為 Claude Code 外掛
+
+在 Claude Code 2.1.275 以上版本中，於任一工作階段輸入：
+
+```
+/plugin install harness-check --marketplace les125583-code/harness-check
+```
+
+或在終端機執行：
+
+```
+claude plugin marketplace add les125583-code/harness-check
+claude plugin install harness-check@formula-checked
+```
+
+接著在你的儲存庫中說「**檢查我的 AI 代理 harness**」。新版本用 `claude plugin update harness-check@formula-checked` 取得。
+
 ## 安裝為 Claude Code 技能
 
 | | |

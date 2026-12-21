@@ -1,0 +1,14 @@
+{
+  "name": "formula-checked",
+  "description": "Free Claude Code plugins by Formula Checked.",
+  "owner": {
+    "name": "Formula Checked"
+  },
+  "plugins": [
+    {
+      "name": "harness-check",
+      "source": "./os",
+      "description": "Audit CLAUDE.md, AGENTS.md and everything they import for 13 problems that make agents fail quietly."
+    }
+  ]
+}

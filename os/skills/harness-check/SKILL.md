@@ -43,6 +43,3 @@ secret you found; give the file and line, and tell the user to rotate it if it w
 Size findings are heuristics, not rules: about 300 lines or 5,000 tokens of always-loaded
 instructions is where a CLAUDE.md usually starts crowding out the actual work. The user decides
 what to keep.
-
-To build a harness from scratch or keep one current automatically, the Outcome OS kit adds
-`os-harness-build` and `os-harness-update`.
