@@ -1,5 +1,5 @@
 <#
-Outcome OS installer for Windows (PowerShell 5.1 or newer).
+Harness Check installer for Windows (PowerShell 5.1 or newer).
 
   install-windows.bat                     install for your user (skills in ~\.claude, catalog in ~\.outcome-os)
   install-windows.bat -Check              check the installation
@@ -108,7 +108,7 @@ function Get-Frontmatter([string]$Path) {
 }
 
 function Invoke-Install {
-    if (-not (Test-Path -LiteralPath (Join-Path $Payload 'skills'))) { throw "Run this from the unzipped Outcome OS folder (missing $Payload)." }
+    if (-not (Test-Path -LiteralPath (Join-Path $Payload 'skills'))) { throw "Run this from the unzipped Harness Check folder (missing $Payload)." }
     $payloadSkills = @(Get-ChildItem -LiteralPath (Join-Path $Payload 'skills') -Directory | ForEach-Object { $_.Name } | Sort-Object)
     $hasRouter = Test-Path -LiteralPath (Join-Path $Payload 'router.md')
     New-Item -ItemType Directory -Force -Path $SkillsDir, $Data | Out-Null
@@ -184,7 +184,7 @@ function Invoke-Install {
         Write-Text $Memory $text
     }
     Write-Manifest $m
-    Write-Host "Installed Outcome OS $($m['version']) ($Scope): $($payloadSkills.Count) skills in $SkillsDir"
+    Write-Host "Installed Harness Check $($m['version']) ($Scope): $($payloadSkills.Count) skills in $SkillsDir"
     if ($hasRouter) { Write-Host "Router block in $Memory loads $Import (your catalog: $(Join-Path $Data 'catalog.md'))" }
     Write-Host "Backup of what was there before: $($m['backup'])"
 }
@@ -192,7 +192,7 @@ function Invoke-Install {
 function Invoke-Uninstall {
     $m = Read-Manifest
     $hasBlock = (Test-Path -LiteralPath $Memory) -and (Read-Text $Memory).Contains($StartMark)
-    if (-not $m.ContainsKey('version') -and -not $hasBlock) { Write-Host 'Outcome OS is not installed here.'; return 0 }
+    if (-not $m.ContainsKey('version') -and -not $hasBlock) { Write-Host 'Harness Check is not installed here.'; return 0 }
     if ($hasBlock) {
         $text = Remove-Block (Read-Text $Memory)
         if ($text.Trim().Length -eq 0 -and $m['memory_existed'] -eq '0') { Remove-Item -LiteralPath $Memory -Force }
@@ -220,7 +220,7 @@ function Invoke-Uninstall {
         Get-ChildItem -LiteralPath $Data -Force | Where-Object { $_.Name -ne 'backup' } | Remove-Item -Recurse -Force
         if (-not (Test-Path -LiteralPath (Join-Path $Data 'backup'))) { Remove-Item -LiteralPath $Data -Recurse -Force }
     }
-    Write-Host "Removed Outcome OS. Backup kept at $($m['backup'])"
+    Write-Host "Removed Harness Check. Backup kept at $($m['backup'])"
     return 0
 }
 
@@ -230,7 +230,7 @@ function Invoke-Check {
     function Fail([string]$Msg) { Write-Host "FAIL  $Msg"; $script:fail++ }
     $m = Read-Manifest
     if (-not $m.ContainsKey('version')) { Fail "not installed in $Base (no manifest)"; Write-Host "`nFAIL"; return 1 }
-    Pass "manifest: Outcome OS $($m['version'])"
+    Pass "manifest: Harness Check $($m['version'])"
     $skills = @($m['skills'] -split ' ' | Where-Object { $_ })
     foreach ($s in $skills) {
         $file = Join-Path $SkillsDir "$s\SKILL.md"

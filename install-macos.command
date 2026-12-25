@@ -1,5 +1,5 @@
 #!/bin/bash
-# Outcome OS installer launcher for macOS. Double-click to install, or run in Terminal:
+# Harness Check installer launcher for macOS. Double-click to install, or run in Terminal:
 #   bash install.sh check | bash install.sh uninstall
 cd "$(dirname "$0")" || exit 1
 bash ./install.sh "$@"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Outcome OS installer for macOS and Linux (bash 3.2 or newer).
+# Harness Check installer for macOS and Linux (bash 3.2 or newer).
 #
 #   bash install.sh                          install for your user (skills in ~/.claude, catalog in ~/.outcome-os)
 #   bash install.sh check                    check the installation
@@ -85,7 +85,7 @@ frontmatter_value() { awk -v k="$2" '{sub(/\r$/, "")} NR==1 && $0!="---"{exit} N
 frontmatter_keys() { awk '{sub(/\r$/, "")} NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1 && match($0, /^[A-Za-z][A-Za-z0-9_-]*:/) {print substr($0, 1, RLENGTH-1)}' "$1"; }
 
 do_install() {
-  [ -d "$PAYLOAD/skills" ] || { echo "Run this from the unzipped Outcome OS folder (missing $PAYLOAD)." >&2; exit 2; }
+  [ -d "$PAYLOAD/skills" ] || { echo "Run this from the unzipped Harness Check folder (missing $PAYLOAD)." >&2; exit 2; }
   local payload_skills s t has_router=0 version backup pre="" memory_existed old cat shipped_sha current tmp
   payload_skills="$(cd "$PAYLOAD/skills" && for d in */; do printf '%s ' "${d%/}"; done)"
   payload_skills="${payload_skills% }"
@@ -155,7 +155,7 @@ do_install() {
     printf 'preexisting=%s\n' "$pre"
     [ -n "$catalog_sha" ] && printf 'catalog_sha=%s\n' "$catalog_sha"
   } > "$MANIFEST"
-  echo "Installed Outcome OS $version ($SCOPE): $(echo "$payload_skills" | wc -w | tr -d ' ') skills in $SKILLS_DIR"
+  echo "Installed Harness Check $version ($SCOPE): $(echo "$payload_skills" | wc -w | tr -d ' ') skills in $SKILLS_DIR"
   [ "$has_router" = 1 ] && echo "Router block in $MEMORY loads $IMPORT (your catalog: $DATA/catalog.md)"
   echo "Backup of what was there before: $backup"
 }
@@ -164,7 +164,7 @@ do_uninstall() {
   local s backup has_block=0
   backup="$(mget backup)"
   [ -f "$MEMORY" ] && grep -qF "$START" "$MEMORY" && has_block=1
-  if [ -z "$(mget version)" ] && [ "$has_block" = 0 ]; then echo "Outcome OS is not installed here."; return 0; fi
+  if [ -z "$(mget version)" ] && [ "$has_block" = 0 ]; then echo "Harness Check is not installed here."; return 0; fi
   if [ "$has_block" = 1 ]; then
     remove_block "$MEMORY" > "$MEMORY.tmp"
     if [ -z "$(tr -d ' \t\r\n' < "$MEMORY.tmp")" ] && [ "$(mget memory_existed)" = 0 ]; then
@@ -190,7 +190,7 @@ do_uninstall() {
     done
     [ -d "$DATA/backup" ] || rm -rf "${DATA:?}"
   fi
-  echo "Removed Outcome OS. Backup kept at $backup"
+  echo "Removed Harness Check. Backup kept at $backup"
 }
 
 do_check() {
@@ -198,7 +198,7 @@ do_check() {
   ok() { echo "ok    $1"; }
   no() { echo "FAIL  $1"; fail=$((fail+1)); }
   if [ -z "$(mget version)" ]; then no "not installed in $BASE (no manifest)"; echo; echo "FAIL"; return 1; fi
-  ok "manifest: Outcome OS $(mget version)"
+  ok "manifest: Harness Check $(mget version)"
   for s in $(mget skills); do
     file="$SKILLS_DIR/$s/SKILL.md"
     if [ ! -f "$file" ]; then no "$s: SKILL.md missing"; continue; fi
