@@ -7,14 +7,15 @@ Standard library only (Python 3.8+). Static checks only: it never runs project c
 error is found, 0 otherwise.
 
 Checks
-  E no-instructions    no CLAUDE.md or AGENTS.md at the project root
+  E no-instructions    no CLAUDE.md or AGENTS.md at the project root (or in .claude/)
   E no-test-command    the project has tests, but no instruction file names a test command
   E stale-script       `npm|pnpm|yarn|bun run X` / `npm test` where package.json has no script X
   E stale-target       `make X` / `just X` where the Makefile / justfile has no target X
   E missing-file       `python|node|bash|sh|pwsh x` or `./x` where file x does not exist
-  E broken-import      `@path` import in a CLAUDE.md that does not resolve
+  E broken-import      `@path` import that does not resolve, in a file Claude Code loads at the start
+                       (personal files are skipped: the home folder, and what the root .gitignore ignores)
   E secret-like        a string shaped like an API key, token or private key
-  W claude-misses-agents  AGENTS.md exists but CLAUDE.md does not import or mention it
+  W claude-misses-agents  AGENTS.md exists but CLAUDE.md (or CLAUDE.local.md) does not import or mention it
   W stale-path         a relative path in backticks or a link that does not exist (ignored and generated
                        folders such as node_modules/, .venv/ or anything in .gitignore are skipped)
   W machine-path       an absolute path tied to one machine (C:\\Users\\…, /Users/…, /home/…)
@@ -24,9 +25,13 @@ Checks
                        owner than the checkout's git remotes (an organisation or user that was renamed)
   I size              lines and approximate tokens per file
   I duplicate          the same long line in two instruction files
+
+Which files count as always loaded: CLAUDE.md or .claude/CLAUDE.md, CLAUDE.local.md and their imports. A project
+with none of these three is read through AGENTS.md and .claude/AGENTS.md instead (Claude Code 2.1.277 and later).
 """
 import fnmatch
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -44,6 +49,8 @@ RUN_SCRIPT = re.compile(r"\b(npm|pnpm|yarn|bun)\s+(?:run\s+)?([A-Za-z][\w:.-]*)"
 MAKE = re.compile(r"\b(make|just)\s+([A-Za-z][\w-]*)")
 FILE_CMD = re.compile(r"(?:\b(?:python3?|py|node|bash|sh|pwsh|powershell(?:\.exe)?\s+-File|deno run|tsx|ts-node)\s+|(?<![\w/.])\./)"
                       r"([\w./\\-]+\.(?:py|js|mjs|cjs|ts|sh|ps1|rb))")
+FENCE = re.compile(r"^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}|~{3,})(.*)$")
+TEXT_EXT = {"md", "mdx", "mdc", "markdown", "txt", "rst", "adoc", "json", "jsonc", "yaml", "yml", "toml"}
 TEST_WORDS = re.compile(r"\b(pytest|unittest|npm test|pnpm test|yarn test|bun test|node --test|jest|vitest|mocha|"
                         r"go test|cargo test|mvn test|gradlew? test|dotnet test|rspec|rake test|phpunit|tox|nox|"
                         r"deno test|make test|just test|(?:npm|pnpm|yarn|bun) run test[\w:-]*)\b", re.I)
@@ -67,8 +74,7 @@ def tokens(text):
 def instruction_files(root):
     names = {"CLAUDE.md", "AGENTS.md", "CLAUDE.local.md"}
     found = [p for p in (root / n for n in names) if p.exists()]
-    if (root / ".claude" / "CLAUDE.md").exists():
-        found.append(root / ".claude" / "CLAUDE.md")
+    found += [p for p in (root / ".claude" / n for n in ("CLAUDE.md", "AGENTS.md")) if p.exists()]
     for depth1 in root.iterdir():
         if depth1.is_dir() and depth1.name not in SKIP and not depth1.name.startswith("."):
             for p in depth1.rglob("*.md"):
@@ -99,18 +105,26 @@ def follow_imports(path, root, findings, chain=()):
     if len(chain) >= MAX_IMPORT_DEPTH:
         findings.append(("W", "import-depth", rel(path, root), 0, "imports nested deeper than 5 levels are not loaded"))
         return loaded
-    in_code = False
+    fence = ""
     for n, line in enumerate(read(path).splitlines(), 1):
-        if line.strip().startswith("```"):
-            in_code = not in_code
+        mark = FENCE.match(line)
+        if fence:                                       # only the same marker, at least as long, closes a block
+            if mark and mark.group(1).startswith(fence) and not mark.group(2).strip():
+                fence = ""
             continue
-        if in_code:
+        if mark and "`" not in mark.group(2):
+            fence = mark.group(1)
             continue
+        line = re.sub(r"`[^`]*`", "``", line)             # Claude Code does not import from code spans
         for spec in re.findall(r"(?:^|\s)@((?:~/|\.{0,2}/)?[\w./~-]+\.\w+)", line):
             if "@" in spec or spec.count(".") == 0:
                 continue
             target = resolve_import(spec, path)
             if not target.exists():
+                if "/" not in spec and spec.rsplit(".", 1)[1].lower() not in TEXT_EXT:
+                    continue                            # a decorator or a domain (@app.route, @example.com), not a file
+                if spec.startswith("~/") or git_ignored(target, root):
+                    continue                            # a personal file: absent on other machines on purpose
                 findings.append(("E", "broken-import", rel(path, root), n, f"@{spec} does not resolve"))
             elif target.resolve() not in {p.resolve() for p in chain + (path,)}:
                 loaded += follow_imports(target, root, findings, chain + (path,))
@@ -138,6 +152,49 @@ def is_ignored(target, names):
     target = target.replace("\\", "/").strip("/")
     first = target.split("/")[0]
     return any(fnmatch.fnmatch(first, n) or fnmatch.fnmatch(target, n) for n in names)
+
+
+def gitignore_regex(pattern):
+    """One .gitignore pattern (no leading "!", no trailing "/") as a regular expression for a path below the root."""
+    if "/" not in pattern:
+        pattern = "**/" + pattern                       # a bare name matches at any depth
+    pattern = re.sub(r"(?<=[^/])\*\*+|\*\*+(?=[^/*])", "*", pattern)      # "**" is special only between slashes
+    out = ""
+    for t in re.findall(r"\*\*/|\*\*|\*|\?|\[[!^]?\]?[^\]]*\]|\\.|.", pattern.lstrip("/")):
+        if t[0] == "[" and len(t) > 1:
+            body = t[1:-1]
+            no = body[:1] in ("!", "^")
+            out += "[" + "^" * no + re.sub(r"([\\\[\]^&~|])", r"\\\1", body[no:]) + "]"
+        else:
+            out += {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}.get(t) or re.escape(t[-1])
+    return re.compile(out + r"\Z", re.I if sys.platform in ("win32", "darwin") else 0)
+
+
+def git_ignored(target, root):
+    """True when the root .gitignore ignores this path, read the way git reads it: the last matching line wins,
+    "!" takes a path back in, and nothing inside an ignored folder can be taken back in."""
+    try:
+        path = os.path.relpath(str(target), str(root)).replace("\\", "/")
+    except ValueError:                                  # another drive on Windows
+        return False
+    if path == ".." or path.startswith("../"):
+        return False
+    rules = []
+    for line in read(root / ".gitignore").lstrip("\ufeff").splitlines():
+        line = line.rstrip()
+        if line.strip("!/") and not line.startswith("#"):
+            back = line.startswith("!")
+            line = line[back:]
+            try:
+                rules.append((back, line.endswith("/"), gitignore_regex(line.rstrip("/"))))
+            except re.error:
+                continue
+    parts = path.split("/")
+    for i in range(1, len(parts) + 1):
+        hits = [back for back, folder, rx in rules if rx.match("/".join(parts[:i])) and (i < len(parts) or not folder)]
+        if hits and not hits[-1]:
+            return True
+    return False
 
 
 def project_scripts(root):
@@ -228,9 +285,21 @@ def check(root):
                 and "AGENTS.md" not in read(claude):
             findings.append(("W", "claude-misses-agents", rel(claude, root), 0,
                              "AGENTS.md exists but CLAUDE.md neither imports it (@AGENTS.md) nor mentions it"))
-    for extra in (root / "CLAUDE.local.md",):
-        if extra.exists():
-            loaded += follow_imports(extra, root, findings)
+    local = root / "CLAUDE.local.md"
+    agents = [p for p in (root / "AGENTS.md", root / ".claude" / "AGENTS.md") if p.exists()]
+    start = "CLAUDE.md"
+    if local.exists():
+        from_local = follow_imports(local, root, findings)
+        loaded += from_local
+        if agents and not claude.exists() and not any(p.name == "AGENTS.md" for p in from_local) \
+                and "AGENTS.md" not in read(local):
+            name = rel(agents[0], root)
+            findings.append(("W", "claude-misses-agents", rel(local, root), 0,
+                             f"Claude Code skips {name} when CLAUDE.local.md exists; add @{name} to this file or to a CLAUDE.md at the root"))
+    if agents and not claude.exists() and not local.exists():      # Claude Code 2.1.277+ reads AGENTS.md itself here
+        start = "AGENTS.md"
+        for p in agents:
+            loaded += follow_imports(p, root, findings)
     all_files = files + [p for p in loaded if p.resolve() not in {f.resolve() for f in files}]
     scripts = project_scripts(root)
     targets = make_targets(root)
@@ -286,11 +355,11 @@ def check(root):
     if has_tests(root, scripts) and not mentions_test:
         findings.append(("E", "no-test-command", ".", 0, "the project has tests, but no instruction file says how to run them"))
     if loaded:
-        always = "\n".join(read(p) for p in loaded)
+        always = "\n".join(read(p) for p in {p.resolve(): p for p in loaded}.values())     # each file once
         n_lines, n_tok = len(always.splitlines()), tokens(always)
         level = "W" if n_lines > OVERSIZED_LINES or n_tok > OVERSIZED_TOKENS else "I"
         findings.append((level, "oversized" if level == "W" else "size", "(always loaded)", 0,
-                         f"CLAUDE.md plus imports: {n_lines} lines, about {n_tok:,} tokens"
+                         f"{start} plus imports: {n_lines} lines, about {n_tok:,} tokens"
                          + (" — loaded into every session; move procedures into skills or linked docs" if level == "W" else "")))
     uniq, seen = [], set()
     for f in findings:

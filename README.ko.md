@@ -24,9 +24,9 @@ Python 3.8+가 필요합니다.
 | 오류 | `stale-script` | `npm run X`(또는 pnpm, yarn, bun)라고 적혀 있는데 `package.json`에 X 스크립트가 없음 |
 | 오류 | `stale-target` | `make X` 또는 `just X`라고 적혀 있는데 Makefile이나 justfile에 X 타깃이 없음 |
 | 오류 | `missing-file` | `python x.py`, `node x.js`, `./x.sh` … 처럼 실행하도록 적힌 파일이 실제로는 없음 |
-| 오류 | `broken-import` | `CLAUDE.md`의 `@path` import가 가리키는 파일을 찾을 수 없음 |
+| 오류 | `broken-import` | `CLAUDE.md`(Claude Code가 `AGENTS.md`를 대신 읽는 프로젝트에서는 그 파일)의 `@path` import가 가리키는 파일을 찾을 수 없음. 홈 폴더의 파일과 루트 `.gitignore`로 제외한 파일은 건너뜀 |
 | 오류 | `secret-like` | API 키, 토큰, 개인 키처럼 생긴 문자열 (출력에서는 가려서 보여 줌) |
-| 경고 | `claude-misses-agents` | `AGENTS.md`가 있는데 `CLAUDE.md`가 이를 불러오지도 언급하지도 않음 |
+| 경고 | `claude-misses-agents` | `AGENTS.md`가 있는데 `CLAUDE.md`(또는 `CLAUDE.local.md`)가 이를 불러오지도 언급하지도 않음 |
 | 경고 | `stale-path` | 백틱으로 감싼 경로나 링크가 실제로 없음 (git이 무시하는 폴더와 생성되는 폴더는 건너뜀) |
 | 경고 | `machine-path` | 특정 컴퓨터에만 있는 절대 경로 |
 | 경고 | `oversized` | 항상 로드되는 지침이 약 300줄 또는 5,000 토큰을 넘음 |

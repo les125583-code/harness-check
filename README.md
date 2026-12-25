@@ -23,9 +23,9 @@ All checks are static. It reads files and never runs your project's commands. St
 | error | `stale-script` | `npm run X` (or pnpm, yarn, bun) where `package.json` has no script X |
 | error | `stale-target` | `make X` or `just X` where the Makefile or justfile has no target X |
 | error | `missing-file` | `python x.py`, `node x.js`, `./x.sh` … where the file does not exist |
-| error | `broken-import` | an `@path` import in `CLAUDE.md` that does not resolve |
+| error | `broken-import` | an `@path` import that does not resolve, in `CLAUDE.md` (or in `AGENTS.md` when that is what Claude Code loads); files in your home folder and files that your root `.gitignore` ignores are skipped |
 | error | `secret-like` | a string shaped like an API key, token or private key (masked in the output) |
-| warning | `claude-misses-agents` | `AGENTS.md` exists, but `CLAUDE.md` neither imports nor mentions it |
+| warning | `claude-misses-agents` | `AGENTS.md` exists, but `CLAUDE.md` (or `CLAUDE.local.md`) neither imports nor mentions it |
 | warning | `stale-path` | a path in backticks or a link that does not exist (git-ignored and generated folders are skipped) |
 | warning | `machine-path` | an absolute path that only exists on one machine |
 | warning | `oversized` | always-loaded instructions above about 300 lines or 5,000 tokens |

@@ -88,6 +88,123 @@ def test_claude_misses_agents(proj):
     assert "claude-misses-agents" in codes(proj, "W")
 
 
+# Claude Code 2.1.277 and later reads AGENTS.md itself, but only when the project has no CLAUDE.md,
+# .claude/CLAUDE.md or CLAUDE.local.md (https://code.claude.com/docs/en/memory, read 2026-12-25).
+LONG = "".join(f"- rule number {i} about something specific\n" for i in range(320))
+
+
+def test_agents_md_alone_is_what_claude_loads(proj):
+    (proj / "CLAUDE.md").unlink()
+    assert codes(proj, "E") == set() and codes(proj, "W") == set()
+    assert any(f[2] == "(always loaded)" and f[4].startswith("AGENTS.md plus imports") for f in check(proj))
+    add(proj, "\n@docs/agent/missing.md\n" + LONG)
+    assert "broken-import" in codes(proj, "E") and "oversized" in codes(proj, "W")
+    r = subprocess.run([sys.executable, str(SCRIPT), str(proj)], capture_output=True)
+    assert r.returncode == 1 and b"FAIL: 1 error(s), 1 warning(s)" in r.stdout
+
+
+def test_agents_md_in_dot_claude_counts(proj):
+    (proj / "CLAUDE.md").unlink()
+    (proj / ".claude").mkdir()
+    (proj / "AGENTS.md").rename(proj / ".claude" / "AGENTS.md")
+    assert codes(proj, "E") == set() and codes(proj, "W") == set()
+    add(proj, "\nBuild with `npm run build`.\n@missing.md\n", ".claude/AGENTS.md")
+    assert codes(proj, "E") == {"stale-script", "broken-import"}
+
+
+def test_at_names_in_code_spans_are_not_imports(proj):
+    (proj / "CLAUDE.md").unlink()
+    add(proj, "\nRun `npx @scope/tool.js` or `pnpm --filter @app/web.api lint`.\n")
+    assert "broken-import" not in codes(proj)
+
+
+@pytest.mark.parametrize("text", [
+    "MUST use @pytest.mark.parametrize when applicable. Mail us @example.com or ask @first.last.",
+    "~~~\n@docs/a.md\n~~~",
+    "````\n```\n@docs/a.md\n```\n@docs/b.md\n````",
+    "- step\n  ```python\n  @app.route\n  @docs/a.md\n  ```",
+    "> ```\n> @docs/a.md\n> ```",
+    "1. ```\n   @docs/a.md\n   ```",
+    "Personal notes: @~/.notes/none-here.md and @notes/local.md",
+])
+def test_text_that_is_not_an_import_is_not_an_error(proj, text):
+    (proj / "CLAUDE.md").unlink()
+    with open(proj / ".gitignore", "a", encoding="utf-8") as f:
+        f.write("\nnotes/local.md\n")
+    add(proj, "\n" + text + "\n")
+    assert "broken-import" not in codes(proj)
+    add(proj, "\n@docs/really-missing.md and @guide.md\n")            # and real ones after it are still caught
+    assert len([f for f in check(proj) if f[1] == "broken-import"]) == 2
+
+
+@pytest.mark.parametrize("ignore, imports, reported", [
+    (".claude/*\n!.claude/CLAUDE.md\n", ".claude/CLAUDE.md: @../AGENTS.md", True),       # git does not ignore AGENTS.md
+    ("/*\n!/AGENTS.md\n", "CLAUDE.md: @AGENTS.md", True),
+    ("*\n!docs/\n!docs/a.md\n", "CLAUDE.md: @docs/a.md", True),
+    ("build/\n", "CLAUDE.md: @vendor/rules.md", True),
+    ("/docs/\n", "CLAUDE.md: @sub/docs/a.md", True),
+    ("doc[!a-z]/\n", "CLAUDE.md: @docs/a.md", True),
+    ("# docs/\n", "CLAUDE.md: @docs/a.md", True),
+    ("docs/*.md\n", "CLAUDE.md: @docs/deep/a.md", True),
+    ("docs/**.md\n", "CLAUDE.md: @docs/deep/a.md", True),
+    ("docs/a.md/\n", "CLAUDE.md: @docs/a.md", True),                                     # a pattern for a folder only
+    ("*.md\n", "CLAUDE.md: @../a.md", True),                                              # outside the project
+    (".claude/local/\n", "CLAUDE.md: @.claude/local/prefs.md", False),
+    ("CLAUDE.local.md\n", ".claude/CLAUDE.md: @../CLAUDE.local.md", False),
+    ("private/\n", "CLAUDE.md: @docs/private/a.md", False),
+    ("**/*.local.md\n", "CLAUDE.md: @notes.local.md", False),
+    ("docs/**/a.md\n", "CLAUDE.md: @docs/x/y/a.md", False),
+    ("doc[a-z]/\n", "CLAUDE.md: @docs/a.md", False),
+    ("docs/\n!docs/a.md\n", "CLAUDE.md: @docs/a.md", False),                              # the folder stays closed
+    ("\ufeffdocs/ \r\nx\r\n", "CLAUDE.md: @docs/a.md", False),
+])
+def test_missing_imports_are_skipped_only_when_git_ignores_them(proj, ignore, imports, reported):
+    where, spec = imports.split(": ")
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        (proj / name).unlink()
+    (proj / where).parent.mkdir(exist_ok=True)
+    (proj / where).write_text(f"Run `npm test`.\n{spec}\n", encoding="utf-8")
+    (proj / ".gitignore").write_bytes(ignore.encode("utf-8"))
+    assert ("broken-import" in codes(proj, "E")) is reported
+
+
+def test_hidden_agents_md_advice_names_the_real_path(proj):
+    (proj / "CLAUDE.md").unlink()
+    (proj / ".claude").mkdir()
+    (proj / "AGENTS.md").rename(proj / ".claude" / "AGENTS.md")
+    (proj / "CLAUDE.local.md").write_text("Be brief.\n", encoding="utf-8")
+    hit = [f for f in check(proj) if f[1] == "claude-misses-agents"]
+    assert len(hit) == 1 and "@.claude/AGENTS.md" in hit[0][4]
+    (proj / "CLAUDE.local.md").write_text("Be brief.\n@.claude/AGENTS.md\n", encoding="utf-8")
+    assert not {"claude-misses-agents", "broken-import"} & codes(proj)
+
+
+def test_a_file_loaded_twice_counts_once(proj):
+    (proj / "CLAUDE.md").unlink()
+    (proj / ".claude").mkdir()
+    (proj / ".claude" / "AGENTS.md").write_text("".join(f"- extra rule number {i} here\n" for i in range(160)), encoding="utf-8")
+    add(proj, "\n@.claude/AGENTS.md\n")
+    assert "oversized" not in codes(proj)
+
+
+def test_claude_local_hides_agents_md(proj):
+    (proj / "CLAUDE.md").unlink()
+    (proj / "CLAUDE.local.md").write_text("Be brief.\n", encoding="utf-8")
+    hits = [f for f in check(proj) if f[1] == "claude-misses-agents"]
+    assert len(hits) == 1 and hits[0][0] == "W" and hits[0][2] == "CLAUDE.local.md"
+    (proj / "CLAUDE.local.md").write_text("Be brief.\n@AGENTS.md\n", encoding="utf-8")
+    assert "claude-misses-agents" not in codes(proj)
+
+
+@pytest.mark.parametrize("name", ["CLAUDE.md", ".claude/CLAUDE.md"])
+def test_agents_md_is_not_loaded_next_to_a_claude_md(proj, name):
+    (proj / "CLAUDE.md").unlink()
+    (proj / ".claude").mkdir(exist_ok=True)
+    (proj / name).write_text("Rules live in AGENTS.md.\n", encoding="utf-8")
+    add(proj, "\n@docs/agent/missing.md\n" + LONG)
+    assert not {"broken-import", "oversized"} & codes(proj)      # Claude Code never loads that file here
+
+
 def test_import_depth(proj):
     (proj / "CLAUDE.md").write_text("@AGENTS.md\n@d/l1.md\n", encoding="utf-8")
     (proj / "d").mkdir()

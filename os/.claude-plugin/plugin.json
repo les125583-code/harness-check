@@ -1,7 +1,7 @@
 {
   "name": "harness-check",
   "displayName": "Harness Check",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Audit CLAUDE.md, AGENTS.md, CLAUDE.local.md, .claude/CLAUDE.md, docs/agent and everything they import for 13 problems that make agents fail quietly: a missing test command, npm scripts, make targets and files that no longer exist, broken @imports and paths, machine-only paths, oversized always-loaded instructions and secret-shaped strings. Static checks in standard-library Python; no network.",
   "author": {
     "name": "Formula Checked"

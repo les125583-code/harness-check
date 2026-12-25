@@ -23,9 +23,9 @@
 | 错误 | `stale-script` | 写着 `npm run X`（或 pnpm、yarn、bun），而 `package.json` 里没有脚本 X |
 | 错误 | `stale-target` | 写着 `make X` 或 `just X`，而 Makefile 或 justfile 里没有目标 X |
 | 错误 | `missing-file` | `python x.py`、`node x.js`、`./x.sh` … 要运行的文件不存在 |
-| 错误 | `broken-import` | `CLAUDE.md` 中的 `@path` 导入无法解析 |
+| 错误 | `broken-import` | `CLAUDE.md`（如果 Claude Code 改为读取 `AGENTS.md`，则为该文件）中的 `@path` 导入无法解析；主目录中的文件和根目录 `.gitignore` 忽略的文件会跳过 |
 | 错误 | `secret-like` | 形似 API 密钥、令牌或私钥的字符串（输出时会做脱敏处理） |
-| 警告 | `claude-misses-agents` | 存在 `AGENTS.md`，但 `CLAUDE.md` 既没导入它，也没提到它 |
+| 警告 | `claude-misses-agents` | 存在 `AGENTS.md`，但 `CLAUDE.md`（或 `CLAUDE.local.md`）既没导入它，也没提到它 |
 | 警告 | `stale-path` | 反引号里的路径或链接并不存在（被 git 忽略的文件夹和生成的文件夹会跳过） |
 | 警告 | `machine-path` | 只在某一台机器上才有的绝对路径 |
 | 警告 | `oversized` | 始终会加载的指令超过约 300 行或 5,000 个 token |

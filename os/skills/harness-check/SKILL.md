@@ -23,8 +23,10 @@ findings as ERROR, WARN or info, ending with PASS or FAIL. It runs no project co
 anything that looks like a secret. Use `--json` for machine-readable output.
 
 Without Python, do the same by hand: list the instruction files; for every command in them, check
-that the script, target or file exists; check every relative path and `@import`; and count the
-lines that load in every session (CLAUDE.md plus its imports).
+that the script, target or file exists; check every relative path and `@import` (skip files in the
+home folder and files that the root `.gitignore` ignores); and count the lines that load in every
+session (CLAUDE.md plus its imports, or AGENTS.md plus its imports when the project has no
+CLAUDE.md or CLAUDE.local.md).
 
 ## 2. Confirm what static checks cannot
 

@@ -24,9 +24,9 @@ Python 3.8+ が必要です。
 | エラー | `stale-script` | `npm run X`（または pnpm、yarn、bun）と書かれているが、`package.json` にスクリプト X がない |
 | エラー | `stale-target` | `make X` または `just X` と書かれているが、Makefile や justfile にターゲット X がない |
 | エラー | `missing-file` | `python x.py`、`node x.js`、`./x.sh` … で実行するはずのファイルが存在しない |
-| エラー | `broken-import` | `CLAUDE.md` の `@path` インポートが解決できない |
+| エラー | `broken-import` | `CLAUDE.md`（Claude Code が代わりに `AGENTS.md` を読むプロジェクトではそのファイル）の `@path` インポートが解決できない。ホームフォルダーのファイルと、ルートの `.gitignore` で無視しているファイルはスキップする |
 | エラー | `secret-like` | API キー、トークン、秘密鍵のような形の文字列（出力ではマスクされます） |
-| 警告 | `claude-misses-agents` | `AGENTS.md` があるのに、`CLAUDE.md` がそれをインポートも言及もしていない |
+| 警告 | `claude-misses-agents` | `AGENTS.md` があるのに、`CLAUDE.md`（または `CLAUDE.local.md`）がそれをインポートも言及もしていない |
 | 警告 | `stale-path` | バッククォートで囲んだパスやリンクが存在しない（git で無視されるフォルダーと生成されるフォルダーは対象外です） |
 | 警告 | `machine-path` | 特定のマシンにしか存在しない絶対パス |
 | 警告 | `oversized` | 常に読み込まれる指示が、約 300 行または 5,000 トークンを超えている |

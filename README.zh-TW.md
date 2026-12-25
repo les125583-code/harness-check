@@ -23,9 +23,9 @@
 | 錯誤 | `stale-script` | 寫了 `npm run X`（或 pnpm、yarn、bun），但 `package.json` 裡沒有 X 這個腳本 |
 | 錯誤 | `stale-target` | 寫了 `make X` 或 `just X`，但 Makefile 或 justfile 裡沒有 X 這個目標 |
 | 錯誤 | `missing-file` | `python x.py`、`node x.js`、`./x.sh` … 要執行的檔案並不存在 |
-| 錯誤 | `broken-import` | `CLAUDE.md` 裡的 `@path` 匯入找不到對應的檔案 |
+| 錯誤 | `broken-import` | `CLAUDE.md`（如果 Claude Code 改為讀取 `AGENTS.md`，則為該檔案）裡的 `@path` 匯入找不到對應的檔案；家目錄中的檔案和根目錄 `.gitignore` 忽略的檔案會略過 |
 | 錯誤 | `secret-like` | 看起來像 API 金鑰、權杖（token）或私密金鑰的字串（輸出時會遮蔽） |
-| 警告 | `claude-misses-agents` | 有 `AGENTS.md`，但 `CLAUDE.md` 既沒有匯入它，也沒有提到它 |
+| 警告 | `claude-misses-agents` | 有 `AGENTS.md`，但 `CLAUDE.md`（或 `CLAUDE.local.md`）既沒有匯入它，也沒有提到它 |
 | 警告 | `stale-path` | 反引號裡的路徑或連結並不存在（被 git 忽略的資料夾與自動產生的資料夾會略過） |
 | 警告 | `machine-path` | 只存在於某一台電腦上的絕對路徑 |
 | 警告 | `oversized` | 每次都會載入的指示超過約 300 行或 5,000 個 token |
