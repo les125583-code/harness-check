@@ -108,17 +108,6 @@ npx skills add les125583-code/harness-check
 
 本仓库在每次推送时也用同样的办法检查自己（见 `.github/workflows/test.yml`）。
 
-## 想要一份替你写好的 harness？
-
-**Outcome OS** 是同一位制作者的付费 Claude Code 技能套装。它会：
-
-- 检查你的仓库
-- 运行仓库里真实的测试、lint 和构建命令
-- 写出 `AGENTS.md` 和 `docs/agent/`，并注明每条命令是怎么验证的
-- 重构之后，继续让这些内容与实际保持一致
-
-https://lestrider6.gumroad.com/l/outcome-os
-
 ## 许可证
 
 MIT。由一位独立制作者（Formula Checked）借助 Claude Code 制作。与 Anthropic 无关，也未获其背书。

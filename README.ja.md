@@ -109,17 +109,6 @@ Claude Code で自分のリポジトリを開き、「**エージェントハー
 
 このリポジトリ自身も、プッシュのたびに同じ方法で点検しています（`.github/workflows/test.yml` を参照）。
 
-## ハーネスを代わりに書いてほしい場合
-
-**Outcome OS** は、同じ制作者による有料の Claude Code スキル集です。次のことを行います。
-
-- リポジトリを調べます
-- リポジトリで実際に使われているテスト・リント・ビルドのコマンドを実行します
-- `AGENTS.md` と `docs/agent/` を書き、各コマンドをどう確かめたかも記録します
-- リファクタリングの後も、内容を実態に合わせて保ちます
-
-https://lestrider6.gumroad.com/l/outcome-os
-
 ## ライセンス
 
 MIT。個人の制作者（Formula Checked）がひとりで、Claude Code の助けを借りて作りました。Anthropic とは関係がなく、

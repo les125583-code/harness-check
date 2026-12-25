@@ -108,17 +108,6 @@ npx skills add les125583-code/harness-check
 
 本儲存庫每次推送時，也用同樣的方式檢查自己（請見 `.github/workflows/test.yml`）。
 
-## 想要有人幫你把 harness 寫好？
-
-**Outcome OS** 是同一位製作者推出的付費 Claude Code 技能組。它會：
-
-- 檢視你的儲存庫
-- 執行儲存庫裡實際的測試、lint 與建置指令
-- 寫出 `AGENTS.md` 與 `docs/agent/`，並記錄每個指令是如何確認的
-- 在重構之後，讓這些內容繼續與實際情況相符
-
-https://lestrider6.gumroad.com/l/outcome-os
-
 ## License
 
 MIT。由一位獨立製作者（Formula Checked）在 Claude Code 的協助下製作。與 Anthropic 無關，也未獲其背書。

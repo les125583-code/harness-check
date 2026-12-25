@@ -108,17 +108,6 @@ test command, and proposes fixes. It changes files only when you ask.
 
 This repository checks itself the same way on every push (see `.github/workflows/test.yml`).
 
-## Want the harness written for you?
-
-**Outcome OS** is a paid set of Claude Code skills by the same maker. It:
-
-- inspects your repository
-- runs its real test, lint and build commands
-- writes `AGENTS.md` and `docs/agent/`, with how each command was checked
-- keeps them true after refactors
-
-https://lestrider6.gumroad.com/l/outcome-os
-
 ## License
 
 MIT. Made by one independent maker (Formula Checked), with help from Claude Code. Not affiliated with or endorsed

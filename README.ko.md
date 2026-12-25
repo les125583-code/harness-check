@@ -109,17 +109,6 @@ Claude Code에서 내 저장소를 연 뒤 "**내 에이전트 하네스 점검�
 
 이 저장소도 푸시할 때마다 같은 방법으로 스스로를 점검합니다 (`.github/workflows/test.yml` 참고).
 
-## 하네스를 대신 써 주길 원한다면
-
-**Outcome OS**는 같은 제작자가 만든 유료 Claude Code 스킬 묶음입니다. 하는 일은 다음과 같습니다.
-
-- 저장소를 살펴봅니다
-- 저장소의 실제 테스트·린트·빌드 명령을 실행합니다
-- `AGENTS.md`와 `docs/agent/`를 쓰고, 각 명령을 어떻게 확인했는지 함께 적습니다
-- 리팩터링한 뒤에도 그 내용이 실제와 맞도록 유지합니다
-
-https://lestrider6.gumroad.com/l/outcome-os
-
 ## 라이선스
 
 MIT. 개인 제작자 한 명(Formula Checked)이 Claude Code의 도움을 받아 만들었습니다. Anthropic과는 관계가 없고,
